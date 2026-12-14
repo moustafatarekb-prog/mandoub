@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>مندوب</title>
+  <meta name="theme-color" content="#1e3a8a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="مندوب">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/favicon.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <style>
+    :root { --primary: #1e3a8a; --accent: #2563eb; --bg: #f1f5f9; --card: #ffffff; --text: #0f172a; --muted: #64748b; --border: #e2e8f0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', system-ui, -apple-system, sans-serif; }
+    [hidden] { display: none !important; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 84px; }
+    .header { background: linear-gradient(135deg, #1e3a8a, #1d4ed8); color: #fff; padding: calc(20px + env(safe-area-inset-top)) 16px 22px; text-align: center; box-shadow: 0 4px 14px rgba(30,58,138,.2); }
+    .header img { width: 64px; height: 64px; border-radius: 16px; margin-bottom: 8px; box-shadow: 0 4px 12px rgba(0,0,0,.25); }
+    .header h1 { font-size: 24px; font-weight: 800; }
+    .header p { font-size: 13px; opacity: .85; margin-top: 2px; letter-spacing: 1px; }
+    .wrap { max-width: 680px; margin: 18px auto; padding: 0 14px; }
+    .state { text-align: center; padding: 32px 16px; color: var(--muted); font-size: 15px; background: var(--card); border-radius: 14px; border: 1px solid var(--border); }
+    .state button { margin-top: 12px; background: var(--primary); color: #fff; border: 0; border-radius: 10px; padding: 10px 20px; font-weight: 700; cursor: pointer; }
+    .grid { display: grid; gap: 12px; }
+    .card { display: block; text-decoration: none; color: inherit; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; transition: .15s; box-shadow: 0 2px 6px rgba(15,23,42,.04); }
+    .card:active { transform: scale(.99); }
+    .card.active { border-color: #22c55e; border-width: 2px; background: linear-gradient(to left, #f0fdf4, #ffffff); }
+    .card-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+    .card-title { font-size: 17px; font-weight: 800; color: var(--primary); }
+    .badge { font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
+    .badge.active { background: #dcfce7; color: #166534; }
+    .badge.archive { background: #e2e8f0; color: #475569; }
+    .badge.program { background: #dbeafe; color: #1e40af; }
+    .card-desc { font-size: 13.5px; color: var(--muted); line-height: 1.5; }
+    .footer { text-align: center; margin-top: 24px; color: var(--muted); font-size: 12.5px; }
+    .link-btn { background: transparent; border: 0; color: var(--accent); font-weight: 700; cursor: pointer; font-size: 13.5px; padding: 6px 10px; }
+    .overlay { position: fixed; inset: 0; background: rgba(15,23,42,.55); display: flex; align-items: center; justify-content: center; padding: 14px; z-index: 100; }
+    .panel { background: #fff; width: 100%; max-width: 480px; max-height: 88vh; overflow-y: auto; border-radius: 16px; padding: 18px; box-shadow: 0 18px 40px rgba(0,0,0,.25); }
+    .panel-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+    .panel-head h3 { font-size: 17px; color: var(--primary); }
+    label { display: block; font-size: 13px; font-weight: 700; margin: 10px 0 4px; }
+    input, select { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 15px; background: #fff; color: var(--text); }
+    input.ltr { direction: ltr; text-align: left; }
+    .btn { width: 100%; margin-top: 12px; padding: 11px; border: 0; border-radius: 10px; background: var(--primary); color: #fff; font-size: 15px; font-weight: 700; cursor: pointer; }
+    .btn.secondary { background: #64748b; }
+    .error { color: #dc2626; font-size: 13px; margin-top: 8px; font-weight: 700; }
+    .row { border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-top: 10px; }
+    .row strong { display: block; font-size: 14px; color: var(--primary); }
+    .row small { display: block; color: var(--muted); font-size: 12px; margin: 2px 0 6px; word-break: break-all; }
+    .row .tools { display: flex; gap: 6px; flex-wrap: wrap; }
+    .row button { border: 1px solid var(--border); background: #f8fafc; border-radius: 8px; padding: 5px 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .row button.del { color: #dc2626; }
+    .bar { position: fixed; bottom: calc(12px + env(safe-area-inset-bottom)); left: 12px; right: 12px; background: #0f172a; color: #fff; border-radius: 14px; padding: 12px; display: flex; gap: 10px; align-items: center; justify-content: space-between; font-size: 14px; z-index: 90; }
+    .bar button { border: 0; border-radius: 8px; padding: 8px 14px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+    #install { background: #22c55e; color: #fff; }
+    #dismiss { background: transparent; color: #cbd5e1; }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <img src="icons/icon-192.png" alt="مندوب">
+    <h1>مندوب</h1>
+    <p>ARSAD</p>
+  </div>
+
+  <div class="wrap">
+    <div id="state" class="state">جاري تحميل البوابات...</div>
+    <div id="grid" class="grid" hidden></div>
+
+    <div class="footer">
+      <button type="button" class="link-btn" id="open-admin">⚙️ إدارة اللينكات</button>
+      <div style="margin-top:6px;">© جميع الحقوق محفوظة</div>
+    </div>
+  </div>
+
+  <div class="overlay" id="admin" hidden>
+    <div class="panel">
+      <div class="panel-head">
+        <h3>إدارة اللينكات</h3>
+        <button type="button" class="link-btn" id="close-admin">✕</button>
+      </div>
+
+      <form id="login-form">
+        <label for="password">كلمة سر الإدارة</label>
+        <input type="password" id="password" class="ltr" required autocomplete="current-password">
+        <div class="error" id="login-error"></div>
+        <button type="submit" class="btn">دخول</button>
+      </form>
+
+      <div id="admin-body" hidden>
+        <form id="portal-form">
+          <input type="hidden" id="p-id">
+          <label for="p-title">اسم البوابة / الشهر</label>
+          <input type="text" id="p-title" required maxlength="80" placeholder="مثال: بوابة شهر يناير 2027">
+          <label for="p-desc">الوصف</label>
+          <input type="text" id="p-desc" maxlength="200" placeholder="وصف مختصر (اختياري)">
+          <label for="p-url">اللينك (https://...)</label>
+          <input type="url" id="p-url" class="ltr" required placeholder="https://script.google.com/macros/s/.../exec">
+          <label for="p-status">التصنيف</label>
+          <select id="p-status">
+            <option value="active">شهر حالي</option>
+            <option value="archive">أرشيف</option>
+            <option value="program">برنامج</option>
+          </select>
+          <div class="error" id="save-error"></div>
+          <button type="submit" class="btn" id="save-btn">حفظ اللينك</button>
+          <button type="button" class="btn secondary" id="cancel-edit" hidden>إلغاء التعديل</button>
+        </form>
+        <div id="admin-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bar" id="banner" hidden>
+    <span id="banner-text">ثبّت مندوب على التليفون</span>
+    <span>
+      <button id="install">تثبيت</button>
+      <button id="dismiss">✕</button>
+    </span>
+  </div>
+
+  <script src="config.js"></script>
+  <script>
+    const $ = id => document.getElementById(id);
+    let portals = [];
+    let adminPass = '';
+
+    const LABELS = { active: 'الشهر الحالي', archive: 'أرشيف', program: 'برنامج' };
+
+    function esc(s) {
+      return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    async function apiGet() {
+      const r = await fetch(PORTAL_URL + '?api=1', { credentials: 'omit' });
+      const j = await r.json();
+      if (!j.ok) throw new Error(j.error || 'تعذر التحميل');
+      return j.portals || [];
+    }
+
+    async function apiPost(payload) {
+      const r = await fetch(PORTAL_URL, {
+        method: 'POST',
+        credentials: 'omit',
+        body: JSON.stringify(payload)
+      });
+      const j = await r.json();
+      if (!j.ok) throw new Error(j.error || 'حدث خطأ');
+      return j;
+    }
+
+    function render() {
+      if (!portals.length) {
+        $('state').innerHTML = 'لا توجد بوابات مضافة حالياً.';
+        $('state').hidden = false;
+        $('grid').hidden = true;
+        return;
+      }
+      $('state').hidden = true;
+      $('grid').hidden = false;
+      $('grid').innerHTML = portals.map(p => `
+        <a class="card ${p.status === 'active' ? 'active' : ''}" href="${esc(p.url)}" target="_blank" rel="noopener">
+          <div class="card-top">
+            <span class="card-title">${esc(p.title)}</span>
+            <span class="badge ${esc(p.status)}">${LABELS[p.status] || 'رابط'}</span>
+          </div>
+          ${p.description ? `<div class="card-desc">${esc(p.description)}</div>` : ''}
+        </a>
+      `).join('');
+
+      if (adminPass) renderAdminList();
+    }
+
+    function renderAdminList() {
+      $('admin-list').innerHTML = portals.map(p => `
+        <div class="row">
+          <strong>${esc(p.title)} (${LABELS[p.status] || ''})</strong>
+          <small>${esc(p.url)}</small>
+          <div class="tools">
+            <button type="button" onclick="editPortal('${esc(p.id)}')">تعديل</button>
+            <button type="button" onclick="moveItem('${esc(p.id)}', -1)">▲</button>
+            <button type="button" onclick="moveItem('${esc(p.id)}', 1)">▼</button>
+            <button type="button" class="del" onclick="delItem('${esc(p.id)}')">حذف</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function load() {
+      if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(PORTAL_URL)) {
+        $('state').textContent = 'لينك البوابة لسه متحطش في ملف config.js';
+        return;
+      }
+      if (!navigator.onLine) {
+        $('state').innerHTML = 'مفيش إنترنت<br><button onclick="load()">حاول تاني</button>';
+        return;
+      }
+      $('state').textContent = 'جاري تحميل البوابات...';
+      $('state').hidden = false;
+      try {
+        portals = await apiGet();
+        render();
+      } catch (e) {
+        $('state').innerHTML = 'تعذر تحميل البوابات: ' + esc(e.message) + '<br><button onclick="load()">حاول تاني</button>';
+      }
+    }
+
+    $('open-admin').onclick = () => { $('admin').hidden = false; };
+    $('close-admin').onclick = () => { $('admin').hidden = true; };
+
+    $('login-form').onsubmit = async (e) => {
+      e.preventDefault();
+      $('login-error').textContent = '';
+      const pass = $('password').value;
+      try {
+        await apiPost({ action: 'login', password: pass });
+        adminPass = pass;
+        $('login-form').hidden = true;
+        $('admin-body').hidden = false;
+        renderAdminList();
+      } catch (err) {
+        $('login-error').textContent = err.message;
+      }
+    };
+
+    $('portal-form').onsubmit = async (e) => {
+      e.preventDefault();
+      $('save-error').textContent = '';
+      $('save-btn').disabled = true;
+      try {
+        const res = await apiPost({
+          action: 'save',
+          password: adminPass,
+          data: {
+            id: $('p-id').value || undefined,
+            title: $('p-title').value,
+            description: $('p-desc').value,
+            url: $('p-url').value,
+            status: $('p-status').value
+          }
+        });
+        portals = res.portals;
+        $('portal-form').reset();
+        $('p-id').value = '';
+        $('cancel-edit').hidden = true;
+        render();
+      } catch (err) {
+        $('save-error').textContent = err.message;
+      } finally {
+        $('save-btn').disabled = false;
+      }
+    };
+
+    $('cancel-edit').onclick = () => {
+      $('portal-form').reset();
+      $('p-id').value = '';
+      $('cancel-edit').hidden = true;
+    };
+
+    window.editPortal = (id) => {
+      const p = portals.find(x => x.id === id);
+      if (!p) return;
+      $('p-id').value = p.id;
+      $('p-title').value = p.title;
+      $('p-desc').value = p.description || '';
+      $('p-url').value = p.url;
+      $('p-status').value = p.status || 'program';
+      $('cancel-edit').hidden = false;
+    };
+
+    window.moveItem = async (id, step) => {
+      try {
+        const res = await apiPost({ action: 'move', password: adminPass, id, step });
+        portals = res.portals;
+        render();
+      } catch (err) { alert(err.message); }
+    };
+
+    window.delItem = async (id) => {
+      if (!confirm('متأكد من حذف اللينك ده؟')) return;
+      try {
+        const res = await apiPost({ action: 'delete', password: adminPass, id });
+        portals = res.portals;
+        render();
+      } catch (err) { alert(err.message); }
+    };
+
+    load();
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+
+    let installPrompt;
+    window.addEventListener('beforeinstallprompt', event => {
+      event.preventDefault();
+      installPrompt = event;
+      $('banner').hidden = false;
+    });
+    $('install').onclick = async () => {
+      $('banner').hidden = true;
+      if (installPrompt) await installPrompt.prompt();
+    };
+    $('dismiss').onclick = () => { $('banner').hidden = true; };
+    window.addEventListener('appinstalled', () => { $('banner').hidden = true; });
+
+    const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    if (isIOS && !navigator.standalone) {
+      $('banner-text').textContent = 'للتثبيت: زر المشاركة ثم "إضافة إلى الشاشة الرئيسية"';
+      $('install').hidden = true;
+      $('banner').hidden = false;
+    }
+  </script>
+</body>
+</html>
