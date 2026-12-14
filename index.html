@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>مندوب</title>
+  <meta name="theme-color" content="#1e3a8a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="مندوب">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/favicon.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', system-ui, sans-serif; }
+    [hidden] { display: none !important; }
+    html, body { height: 100%; background: #1e3a8a; }
+    body { padding-top: env(safe-area-inset-top); }
+    iframe { width: 100%; height: 100%; border: 0; background: #f1f5f9; display: block; }
+    .screen { position: fixed; inset: 0; background: #1e3a8a; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 24px; text-align: center; }
+    .screen img { width: 120px; height: 120px; border-radius: 26px; box-shadow: 0 10px 30px rgba(0,0,0,.3); }
+    .screen h1 { font-size: 34px; }
+    .screen button { border: 0; border-radius: 10px; padding: 10px 28px; font-size: 16px; font-weight: 700; color: #1e3a8a; background: #fff; }
+    .bar { position: fixed; bottom: calc(12px + env(safe-area-inset-bottom)); left: 12px; right: 12px; background: #0f172a; color: #fff; border-radius: 14px; padding: 12px; display: flex; gap: 10px; align-items: center; justify-content: space-between; font-size: 14px; }
+    .bar button { border: 0; border-radius: 8px; padding: 8px 14px; font-weight: 700; white-space: nowrap; }
+    #install { background: #22c55e; color: #fff; }
+    #dismiss { background: transparent; color: #cbd5e1; }
+  </style>
+</head>
+<body>
+
+  <iframe id="portal" title="مندوب"></iframe>
+
+  <div class="screen" id="splash">
+    <img src="icons/icon-192.png" alt="">
+    <h1>مندوب</h1>
+    <p id="message">جاري التحميل...</p>
+    <button id="retry" hidden>حاول تاني</button>
+  </div>
+
+  <div class="bar" id="banner" hidden>
+    <span id="banner-text">ثبّت مندوب على التليفون</span>
+    <span>
+      <button id="install">تثبيت</button>
+      <button id="dismiss">✕</button>
+    </span>
+  </div>
+
+  <script src="config.js"></script>
+  <script>
+    const $ = id => document.getElementById(id);
+
+    function start() {
+      if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(PORTAL_URL)) {
+        $('message').textContent = 'لينك البوابة لسه متحطش في ملف config.js';
+        return;
+      }
+      if (!navigator.onLine) {
+        $('message').textContent = 'مفيش إنترنت';
+        $('retry').hidden = false;
+        return;
+      }
+      $('message').textContent = 'جاري التحميل...';
+      $('retry').hidden = true;
+      $('portal').onload = () => { $('splash').hidden = true; };
+      $('portal').src = PORTAL_URL;
+    }
+
+    $('retry').onclick = start;
+    window.addEventListener('online', () => { if (!$('splash').hidden) start(); });
+    start();
+
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+
+    // زرار التثبيت (أندرويد)
+    let installPrompt;
+    window.addEventListener('beforeinstallprompt', event => {
+      event.preventDefault();
+      installPrompt = event;
+      $('banner').hidden = false;
+    });
+    $('install').onclick = async () => {
+      $('banner').hidden = true;
+      await installPrompt.prompt();
+    };
+    $('dismiss').onclick = () => { $('banner').hidden = true; };
+    window.addEventListener('appinstalled', () => { $('banner').hidden = true; });
+
+    // الآيفون مفيهوش زرار تثبيت، فبنعرض الطريقة
+    const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    if (isIOS && !navigator.standalone) {
+      $('banner-text').textContent = 'للتثبيت: زر المشاركة ثم "إضافة إلى الشاشة الرئيسية"';
+      $('install').hidden = true;
+      $('banner').hidden = false;
+    }
+  </script>
+
+</body>
+</html>
